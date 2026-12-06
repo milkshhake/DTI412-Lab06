@@ -1,0 +1,64 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Lecturer Portal | Smart Internship Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="margin-bottom: 0.25rem;">Lecturer Review Portal</h1>
+            <p class="muted" style="margin: 0;">Protected RBAC view for evaluating departmental internship applications.</p>
+        </div>
+        <div style="display: flex; gap: 0.4rem;">
+            <a href="{% url 'lecturer_dashboard' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-secondary{% endif %}">All</a>
+            <a href="{% url 'lecturer_dashboard' %}?status=Pending" class="btn btn-sm {% if status_filter == 'Pending' %}btn-primary{% else %}btn-secondary{% endif %}">Pending ({{ pending_count }})</a>
+            <a href="{% url 'lecturer_dashboard' %}?status=Approved" class="btn btn-sm {% if status_filter == 'Approved' %}btn-primary{% else %}btn-secondary{% endif %}">Approved ({{ approved_count }})</a>
+            <a href="{% url 'lecturer_dashboard' %}?status=Rejected" class="btn btn-sm {% if status_filter == 'Rejected' %}btn-primary{% else %}btn-secondary{% endif %}">Rejected ({{ rejected_count }})</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    {% if requests_list %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Student ID</th>
+                    <th>Faculty</th>
+                    <th>Company</th>
+                    <th>Position</th>
+                    <th>Status</th>
+                    <th>Evaluate</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests_list %}
+                    <tr>
+                        <td><strong>{{ req.student.get_full_name|default:req.student.username }}</strong></td>
+                        <td>{{ req.student.student_id|default:"—" }}</td>
+                        <td>{{ req.student.faculty|default:"—" }}</td>
+                        <td>{{ req.company_name }}</td>
+                        <td>{{ req.position }}</td>
+                        <td>
+                            <span class="badge badge-{{ req.status|lower }}">{{ req.status }}</span>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'review_internship_request' req.pk %}" class="inline-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <input type="text" name="remarks" placeholder="Optional remarks" value="{{ req.remarks }}"
+                                       style="padding: 0.3rem 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 140px;">
+                                <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">Approve</button>
+                                <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="muted">No internship requests match the selected filter.</p>
+    {% endif %}
+</div>
+{% endblock %}

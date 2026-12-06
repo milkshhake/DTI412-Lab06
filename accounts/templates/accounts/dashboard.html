@@ -1,0 +1,262 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Dashboard | Smart Internship Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="margin-bottom: 0.25rem;">Welcome, {{ user.get_full_name|default:user.username }}</h1>
+            <p class="muted" style="margin: 0;">
+                Active Role: <span class="badge badge-role">{{ assigned_role }}</span>
+                {% if user.student_id %} &bull; Student ID: <strong>{{ user.student_id }}</strong>{% endif %}
+                {% if user.faculty %} &bull; Faculty: <strong>{{ user.faculty }}</strong>{% endif %}
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'profile' %}" class="btn btn-secondary">View Profile</a>
+            {% if primary_role == 'Student' %}
+                <a href="{% url 'create_internship_request' %}" class="btn btn-primary">+ New Internship Request</a>
+            {% elif primary_role == 'Lecturer' %}
+                <a href="{% url 'lecturer_dashboard' %}" class="btn btn-primary">Open Lecturer Portal</a>
+            {% elif primary_role == 'Admin' %}
+                <a href="/admin/" class="btn btn-primary">Open Django Admin</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if primary_role == 'Student' %}
+    <!-- Student Widget: My Requests -->
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-label">Total Requests</div>
+            <div class="stat-value">{{ my_requests.count }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" style="color: #d97706;">{{ pending_count }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Approved</div>
+            <div class="stat-value" style="color: #16a34a;">{{ approved_count }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Rejected</div>
+            <div class="stat-value" style="color: #dc2626;">{{ rejected_count }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>My Requests</h2>
+        <p class="muted">Track the evaluation status of your submitted internship application requests.</p>
+
+        {% if my_requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company Name</th>
+                        <th>Position</th>
+                        <th>Status</th>
+                        <th>Reviewed By</th>
+                        <th>Remarks</th>
+                        <th>Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in my_requests %}
+                        <tr>
+                            <td><strong>{{ req.company_name }}</strong></td>
+                            <td>{{ req.position }}</td>
+                            <td>
+                                <span class="badge badge-{{ req.status|lower }}">{{ req.status }}</span>
+                            </td>
+                            <td>{{ req.reviewed_by.username|default:"—" }}</td>
+                            <td>{{ req.remarks|default:"—" }}</td>
+                            <td>{{ req.created_at|date:"M d, Y" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="muted">You haven't submitted any internship requests yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Submit Quick Internship Request</h3>
+        <form method="post" action="{% url 'create_internship_request' %}">
+            {% csrf_token %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+                {% for field in request_form %}
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Submit Request</button>
+        </form>
+    </div>
+
+{% elif primary_role == 'Lecturer' %}
+    <!-- Lecturer Widget: Review Queue -->
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-label">Pending Review</div>
+            <div class="stat-value" style="color: #d97706;">{{ pending_count }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Approved</div>
+            <div class="stat-value" style="color: #16a34a;">{{ approved_count }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Rejected</div>
+            <div class="stat-value" style="color: #dc2626;">{{ rejected_count }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Review Queue</h2>
+        <p class="muted">Evaluate student internship applications and approve or reject submissions.</p>
+
+        {% if review_queue %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Company</th>
+                        <th>Position</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in review_queue %}
+                        <tr>
+                            <td>{{ req.student.get_full_name|default:req.student.username }}</td>
+                            <td>{{ req.student.student_id|default:"—" }}</td>
+                            <td><strong>{{ req.company_name }}</strong></td>
+                            <td>{{ req.position }}</td>
+                            <td>
+                                <span class="badge badge-{{ req.status|lower }}">{{ req.status }}</span>
+                            </td>
+                            <td>
+                                <form method="post" action="{% url 'review_internship_request' req.pk %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{% url 'dashboard' %}">
+                                    <button type="submit" name="action" value="approve" class="btn btn-success btn-sm">Approve</button>
+                                    <button type="submit" name="action" value="reject" class="btn btn-danger btn-sm">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="muted">No internship requests in the review queue.</p>
+        {% endif %}
+    </div>
+
+{% elif primary_role == 'Admin' %}
+    <!-- Admin Widget: User Controls -->
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-label">Total Users</div>
+            <div class="stat-value">{{ total_users }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Total Requests</div>
+            <div class="stat-value">{{ total_requests }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Pending Requests</div>
+            <div class="stat-value" style="color: #d97706;">{{ pending_count }}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Approved Requests</div>
+            <div class="stat-value" style="color: #16a34a;">{{ approved_count }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>User Controls</h2>
+        <p class="muted">Manage registered user accounts and assign RBAC role groups (Student, Lecturer, Admin).</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Student ID</th>
+                    <th>Faculty</th>
+                    <th>Current Role</th>
+                    <th>Assign Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users_list %}
+                    <tr>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>{{ u.email|default:"—" }}</td>
+                        <td>{{ u.student_id|default:"—" }}</td>
+                        <td>{{ u.faculty|default:"—" }}</td>
+                        <td><span class="badge badge-role">{{ u.get_assigned_role }}</span></td>
+                        <td>
+                            <form method="post" action="{% url 'admin_assign_role' u.pk %}" class="inline-form">
+                                {% csrf_token %}
+                                <select name="role" style="padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1;">
+                                    {% for r in available_roles %}
+                                        <option value="{{ r }}" {% if u.get_primary_role == r %}selected{% endif %}>{{ r }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>All Internship Records</h2>
+        {% if all_requests %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Company</th>
+                        <th>Position</th>
+                        <th>Status</th>
+                        <th>Reviewed By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in all_requests %}
+                        <tr>
+                            <td>{{ req.student.username }}</td>
+                            <td>{{ req.company_name }}</td>
+                            <td>{{ req.position }}</td>
+                            <td><span class="badge badge-{{ req.status|lower }}">{{ req.status }}</span></td>
+                            <td>{{ req.reviewed_by.username|default:"—" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="muted">No internship requests recorded yet.</p>
+        {% endif %}
+    </div>
+
+{% else %}
+    <div class="card">
+        <h2>Role Not Assigned</h2>
+        <p class="muted">
+            Your account does not currently belong to a role group (Student, Lecturer, or Admin).
+            Please contact an administrator to assign your role.
+        </p>
+    </div>
+{% endif %}
+{% endblock %}

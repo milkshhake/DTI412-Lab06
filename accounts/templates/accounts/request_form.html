@@ -1,0 +1,30 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}New Internship Request | Smart Internship Management System{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="max-width: 540px;">
+    <div class="card">
+        <h1>Submit Internship Request</h1>
+        <p class="muted">Provide the company and internship position details for lecturer evaluation.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        {{ field.errors }}
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div style="display: flex; gap: 0.75rem;">
+                <button type="submit" class="btn btn-primary">Submit Request</button>
+                <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

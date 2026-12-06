@@ -1,0 +1,58 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}My Profile | Smart Internship Management System{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>User Profile</h1>
+    <p class="muted">Account identity and assigned role details.</p>
+
+    <table>
+        <tbody>
+            <tr>
+                <th style="width: 220px;">Username</th>
+                <td><strong>{{ user.username }}</strong></td>
+            </tr>
+            <tr>
+                <th>Email</th>
+                <td>{{ user.email|default:"Not provided" }}</td>
+            </tr>
+            <tr>
+                <th>Full Name</th>
+                <td>{{ user.get_full_name|default:"Not provided" }}</td>
+            </tr>
+            <tr>
+                <th>Student ID</th>
+                <td>{{ user.student_id|default:"N/A" }}</td>
+            </tr>
+            <tr>
+                <th>Faculty</th>
+                <td>{{ user.faculty|default:"N/A" }}</td>
+            </tr>
+            <tr>
+                <th>Assigned Role</th>
+                <td><span class="badge badge-role">{{ assigned_role }}</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Update Personal Profile</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        {{ field.errors }}
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+</div>
+{% endblock %}
