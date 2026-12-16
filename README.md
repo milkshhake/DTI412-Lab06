@@ -1,6 +1,6 @@
-# Smart Internship Management System (Lab 05)
+# Smart Internship Management System (Lab 05 & Lab 06)
 
-DTI412 Special Topic in Application Development — Lab 05: Django Authentication, Access Control & Security.
+DTI412 Special Topic in Application Development — Django Authentication, RBAC & RESTful API Development with DRF.
 
 ## Features Implemented
 
@@ -57,3 +57,22 @@ python manage.py runserver
 ```bash
 python manage.py test -v 2
 ```
+
+## Lab 06: RESTful API (Django REST Framework)
+
+### Endpoints
+- `GET /api/v1/internships/` — List all internship requests (supports `?status=PENDING|APPROVED|REJECTED`)
+- `POST /api/v1/internships/` — Create a new internship request (authenticated; `start_date` must be strictly earlier than `end_date`)
+- `GET /api/v1/internships/<id>/` — Retrieve a single internship request
+- `PUT /api/v1/internships/<id>/` — Full update of an internship request
+- `PATCH /api/v1/internships/<id>/` — Partial update of an internship request
+- `DELETE /api/v1/internships/<id>/` — Delete an internship request
+- `/api-auth/` — DRF Browsable API login/logout
+
+### Advanced Challenges Implemented
+- **Challenge A**: Nested `student` serializer output (`username`, `email`, `role`) via `StudentSummarySerializer`.
+- **Challenge B**: Query parameter status filtering (`?status=APPROVED`) in `InternshipRequestListCreateView.get_queryset()`.
+- **Challenge C**: `validate()` in `InternshipRequestSerializer` ensuring `start_date < end_date`.
+
+### Postman Collection
+Import `postman/Smart_Internship_API_Lab06.postman_collection.json` into Postman (pre-configured with Basic Auth for `student1` / `StudentPass123!`).

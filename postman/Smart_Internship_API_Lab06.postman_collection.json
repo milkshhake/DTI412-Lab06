@@ -1,0 +1,208 @@
+{
+  "info": {
+    "_postman_id": "d8f2d4b0-6f7a-4b11-9d2a-lab06-drf-api",
+    "name": "Smart Internship Management System - Lab 06 API",
+    "description": "Postman Collection for DTI412 Lab 06: RESTful API Development with Django REST Framework (DRF).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "student1",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "StudentPass123!",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET All Internship Requests (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/internships/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "internships",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. POST Create Internship Request (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"TechCorp Thailand\",\n  \"position\": \"Backend API Intern\",\n  \"start_date\": \"2027-01-15\",\n  \"end_date\": \"2027-05-15\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/internships/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "internships",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "3. GET Internship Request #1 Detail (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/internships/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "internships",
+            "1",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. PUT Update Internship Request #1 (200 OK)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"TechCorp Global\",\n  \"position\": \"Senior Backend Intern\",\n  \"start_date\": \"2027-01-15\",\n  \"end_date\": \"2027-06-15\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/internships/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "internships",
+            "1",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "5. GET Filter by Status (Challenge B)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/internships/?status=APPROVED",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "internships",
+            ""
+          ],
+          "query": [
+            {
+              "key": "status",
+              "value": "APPROVED"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "6. POST Invalid Dates Validation (400 Bad Request - Challenge C)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"Invalid Dates Corp\",\n  \"position\": \"QA Intern\",\n  \"start_date\": \"2027-06-01\",\n  \"end_date\": \"2027-05-01\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/internships/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "internships",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "7. DELETE Internship Request #1 (204 No Content)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/internships/1/",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "internships",
+            "1",
+            ""
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
